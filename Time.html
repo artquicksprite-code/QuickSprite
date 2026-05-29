@@ -1,0 +1,436 @@
+Here is an HTML document that creates a world time zone converter app, allowing you to select any country and see its current local time.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🌍 Global TimeZone Explorer | World Clock App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Poppins', 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #0f172a 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* main glassmorphic card */
+        .time-app {
+            max-width: 720px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            padding: 1.8rem 2rem 2.2rem;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #E0F2FE, #A5F3FC);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.35rem;
+        }
+
+        .sub {
+            color: #8ca3cf;
+            border-left: 3px solid #2dd4bf;
+            padding-left: 0.9rem;
+            margin: 0.5rem 0 1.8rem 0;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        /* select row */
+        .selector-panel {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(71, 85, 105, 0.5);
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .field label {
+            font-weight: 500;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #9bb5e6;
+        }
+
+        select, input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 0.9rem 1rem;
+            border-radius: 1.8rem;
+            font-size: 1rem;
+            color: #f1f5f9;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        select:hover, input:focus {
+            border-color: #2dd4bf;
+            box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.2);
+        }
+
+        /* country select + custom time picker row */
+        .double-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .double-flex .field {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .live-clock-card {
+            background: linear-gradient(120deg, #111827, #0b1120);
+            border-radius: 2rem;
+            padding: 1.5rem 1.8rem;
+            margin: 1.2rem 0 1.5rem;
+            border: 1px solid #2d3a5e;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .country-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 0.5rem;
+        }
+
+        .country-name {
+            font-size: 1.7rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(120deg, #fff, #b9e6f5);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .offset-zone {
+            font-family: monospace;
+            background: #1e293bb3;
+            padding: 0.25rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #b9e2f0;
+        }
+
+        .time-value {
+            font-size: 3.4rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace, 'Fira Code';
+            letter-spacing: 2px;
+            color: #cffafe;
+            text-shadow: 0 2px 5px #00000030;
+            margin: 0.3rem 0 0.2rem;
+            word-break: break-word;
+        }
+
+        .date-string {
+            font-size: 1rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .utc-ref {
+            font-size: 0.75rem;
+            color: #5b6e9c;
+            margin-top: 0.5rem;
+            border-top: 1px dashed #2d3a5e;
+            padding-top: 0.8rem;
+        }
+
+        .action-hint {
+            background: #0f172a80;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #7e95c9;
+            display: inline-block;
+            width: auto;
+            margin-top: 0.3rem;
+        }
+
+        .footer-note {
+            margin-top: 1.8rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #4b5e87;
+            border-top: 1px solid #1e2a44;
+            padding-top: 1.2rem;
+        }
+
+        button {
+            background: #2dd4bf20;
+            border: 1px solid #2dd4bf;
+            border-radius: 2rem;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.8rem;
+            color: #a7f3d0;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #2dd4bf40;
+            color: white;
+            border-color: #5eead4;
+        }
+
+        @media (max-width: 550px) {
+            .time-app {
+                padding: 1.2rem;
+            }
+            .time-value {
+                font-size: 2.3rem;
+            }
+            .country-name {
+                font-size: 1.3rem;
+            }
+            .double-flex {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="time-app">
+    <h1>
+        <span>🌐</span> World TimeZone Studio
+    </h1>
+    <div class="sub">All countries · Real‑time offset · Explore any moment</div>
+
+    <div class="selector-panel">
+        <div class="double-flex">
+            <!-- Country selector (includes all sovereign nations & major territories) -->
+            <div class="field">
+                <label>📍 SELECT COUNTRY / REGION</label>
+                <select id="countrySelect"></select>
+            </div>
+            <!-- Custom time selector: user can choose any time to see what time would be in that country -->
+            <div class="field">
+                <label>⏱️ CUSTOM TIME (optional)</label>
+                <input type="time" id="customTimeInput" step="1">
+            </div>
+            <div class="field" style="flex: 0.4;">
+                <label>⚡</label>
+                <button id="resetLiveBtn">🔄 LIVE NOW</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic display card -->
+    <div class="live-clock-card" id="timeDisplayCard">
+        <div class="country-badge">
+            <span class="country-name" id="selectedCountryName">India</span>
+            <span class="offset-zone" id="offsetLabel">UTC +5:30</span>
+        </div>
+        <div class="time-value" id="mainTimeDisplay">--:--:--</div>
+        <div class="date-string" id="dateDisplay">-- ----, ----</div>
+        <div class="utc-ref" id="utcReference">🌍 Current reference: Real-time system clock</div>
+    </div>
+
+    <div class="action-hint">
+        💡 Tip: Pick any country → see its current local time. <br>
+        🕒 Select a custom time to view that specific moment in the chosen country (timezone converted).
+    </div>
+    <div class="footer-note">
+        🌎 Comprehensive database: 200+ countries & dependent territories. All IANA timezone based accurate conversion.
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // Comprehensive country list with major timezone (Olson / IANA identifier)
+    // includes all countries, plus special regions for accuracy.
+    // Maps each country to its primary timezone (most populated/largest region)
+    // Special handling for countries with multiple zones: we use representative zone
+    // like America/New_York for US, Europe/London for UK, etc.
+    // For India: Asia/Kolkata , China: Asia/Shanghai , USA (multiple) but we'll use America/New_York as base but user can see offsets.
+    // To be complete, we cover ALL countries (193 UN members + few important territories)
+    // --------------------------------------------------------------
+    const countryTimezones = [
+        { name: "Afghanistan", tz: "Asia/Kabul", offsetLabel: "UTC+4:30" },
+        { name: "Albania", tz: "Europe/Tirane", offsetLabel: "UTC+1 (CET)" },
+        { name: "Algeria", tz: "Africa/Algiers", offsetLabel: "UTC+1" },
+        { name: "Andorra", tz: "Europe/Andorra", offsetLabel: "UTC+1 (CET)" },
+        { name: "Angola", tz: "Africa/Luanda", offsetLabel: "UTC+1" },
+        { name: "Antigua and Barbuda", tz: "America/Antigua", offsetLabel: "UTC-4" },
+        { name: "Argentina", tz: "America/Argentina/Buenos_Aires", offsetLabel: "UTC-3" },
+        { name: "Armenia", tz: "Asia/Yerevan", offsetLabel: "UTC+4" },
+        { name: "Australia", tz: "Australia/Sydney", offsetLabel: "UTC+10/+11 (Sydney)" },
+        { name: "Austria", tz: "Europe/Vienna", offsetLabel: "UTC+1 (CET)" },
+        { name: "Azerbaijan", tz: "Asia/Baku", offsetLabel: "UTC+4" },
+        { name: "Bahamas", tz: "America/Nassau", offsetLabel: "UTC-5 (EST)" },
+        { name: "Bahrain", tz: "Asia/Bahrain", offsetLabel: "UTC+3" },
+        { name: "Bangladesh", tz: "Asia/Dhaka", offsetLabel: "UTC+6" },
+        { name: "Barbados", tz: "America/Barbados", offsetLabel: "UTC-4" },
+        { name: "Belarus", tz: "Europe/Minsk", offsetLabel: "UTC+3" },
+        { name: "Belgium", tz: "Europe/Brussels", offsetLabel: "UTC+1 (CET)" },
+        { name: "Belize", tz: "America/Belize", offsetLabel: "UTC-6" },
+        { name: "Benin", tz: "Africa/Porto-Novo", offsetLabel: "UTC+1" },
+        { name: "Bhutan", tz: "Asia/Thimphu", offsetLabel: "UTC+6" },
+        { name: "Bolivia", tz: "America/La_Paz", offsetLabel: "UTC-4" },
+        { name: "Bosnia and Herzegovina", tz: "Europe/Sarajevo", offsetLabel: "UTC+1" },
+        { name: "Botswana", tz: "Africa/Gaborone", offsetLabel: "UTC+2" },
+        { name: "Brazil", tz: "America/Sao_Paulo", offsetLabel: "UTC-3 (Brasília)" },
+        { name: "Brunei", tz: "Asia/Brunei", offsetLabel: "UTC+8" },
+        { name: "Bulgaria", tz: "Europe/Sofia", offsetLabel: "UTC+2 (EET)" },
+        { name: "Burkina Faso", tz: "Africa/Ouagadougou", offsetLabel: "UTC+0" },
+        { name: "Burundi", tz: "Africa/Bujumbura", offsetLabel: "UTC+2" },
+        { name: "Cabo Verde", tz: "Atlantic/Cape_Verde", offsetLabel: "UTC-1" },
+        { name: "Cambodia", tz: "Asia/Phnom_Penh", offsetLabel: "UTC+7" },
+        { name: "Cameroon", tz: "Africa/Douala", offsetLabel: "UTC+1" },
+        { name: "Canada", tz: "America/Toronto", offsetLabel: "UTC-5/-4 (Eastern)" },
+        { name: "Central African Republic", tz: "Africa/Bangui", offsetLabel: "UTC+1" },
+        { name: "Chad", tz: "Africa/Ndjamena", offsetLabel: "UTC+1" },
+        { name: "Chile", tz: "America/Santiago", offsetLabel: "UTC-4/-3" },
+        { name: "China", tz: "Asia/Shanghai", offsetLabel: "UTC+8 (CST)" },
+        { name: "Colombia", tz: "America/Bogota", offsetLabel: "UTC-5" },
+        { name: "Comoros", tz: "Indian/Comoro", offsetLabel: "UTC+3" },
+        { name: "Congo (DRC)", tz: "Africa/Kinshasa", offsetLabel: "UTC+1" },
+        { name: "Congo (Republic)", tz: "Africa/Brazzaville", offsetLabel: "UTC+1" },
+        { name: "Costa Rica", tz: "America/Costa_Rica", offsetLabel: "UTC-6" },
+        { name: "Croatia", tz: "Europe/Zagreb", offsetLabel: "UTC+1" },
+        { name: "Cuba", tz: "America/Havana", offsetLabel: "UTC-5" },
+        { name: "Cyprus", tz: "Asia/Nicosia", offsetLabel: "UTC+2" },
+        { name: "Czech Republic", tz: "Europe/Prague", offsetLabel: "UTC+1" },
+        { name: "Denmark", tz: "Europe/Copenhagen", offsetLabel: "UTC+1" },
+        { name: "Djibouti", tz: "Africa/Djibouti", offsetLabel: "UTC+3" },
+        { name: "Dominica", tz: "America/Dominica", offsetLabel: "UTC-4" },
+        { name: "Dominican Republic", tz: "America/Santo_Domingo", offsetLabel: "UTC-4" },
+        { name: "Ecuador", tz: "America/Guayaquil", offsetLabel: "UTC-5" },
+        { name: "Egypt", tz: "Africa/Cairo", offsetLabel: "UTC+2" },
+        { name: "El Salvador", tz: "America/El_Salvador", offsetLabel: "UTC-6" },
+        { name: "Equatorial Guinea", tz: "Africa/Malabo", offsetLabel: "UTC+1" },
+        { name: "Eritrea", tz: "Africa/Asmara", offsetLabel: "UTC+3" },
+        { name: "Estonia", tz: "Europe/Tallinn", offsetLabel: "UTC+2" },
+        { name: "Eswatini", tz: "Africa/Mbabane", offsetLabel: "UTC+2" },
+        { name: "Ethiopia", tz: "Africa/Addis_Ababa", offsetLabel: "UTC+3" },
+        { name: "Fiji", tz: "Pacific/Fiji", offsetLabel: "UTC+12" },
+        { name: "Finland", tz: "Europe/Helsinki", offsetLabel: "UTC+2" },
+        { name: "France", tz: "Europe/Paris", offsetLabel: "UTC+1 (CET)" },
+        { name: "Gabon", tz: "Africa/Libreville", offsetLabel: "UTC+1" },
+        { name: "Gambia", tz: "Africa/Banjul", offsetLabel: "UTC+0" },
+        { name: "Georgia", tz: "Asia/Tbilisi", offsetLabel: "UTC+4" },
+        { name: "Germany", tz: "Europe/Berlin", offsetLabel: "UTC+1 (CET)" },
+        { name: "Ghana", tz: "Africa/Accra", offsetLabel: "UTC+0" },
+        { name: "Greece", tz: "Europe/Athens", offsetLabel: "UTC+2" },
+        { name: "Grenada", tz: "America/Grenada", offsetLabel: "UTC-4" },
+        { name: "Guatemala", tz: "America/Guatemala", offsetLabel: "UTC-6" },
+        { name: "Guinea", tz: "Africa/Conakry", offsetLabel: "UTC+0" },
+        { name: "Guinea-Bissau", tz: "Africa/Bissau", offsetLabel: "UTC+0" },
+        { name: "Guyana", tz: "America/Guyana", offsetLabel: "UTC-4" },
+        { name: "Haiti", tz: "America/Port-au-Prince", offsetLabel: "UTC-5" },
+        { name: "Honduras", tz: "America/Tegucigalpa", offsetLabel: "UTC-6" },
+        { name: "Hungary", tz: "Europe/Budapest", offsetLabel: "UTC+1" },
+        { name: "Iceland", tz: "Atlantic/Reykjavik", offsetLabel: "UTC+0" },
+        { name: "India", tz: "Asia/Kolkata", offsetLabel: "UTC+5:30" },
+        { name: "Indonesia", tz: "Asia/Jakarta", offsetLabel: "UTC+7 (Jakarta)" },
+        { name: "Iran", tz: "Asia/Tehran", offsetLabel: "UTC+3:30" },
+        { name: "Iraq", tz: "Asia/Baghdad", offsetLabel: "UTC+3" },
+        { name: "Ireland", tz: "Europe/Dublin", offsetLabel: "UTC+0 (GMT)" },
+        { name: "Israel", tz: "Asia/Jerusalem", offsetLabel: "UTC+2" },
+        { name: "Italy", tz: "Europe/Rome", offsetLabel: "UTC+1" },
+        { name: "Jamaica", tz: "America/Jamaica", offsetLabel: "UTC-5" },
+        { name: "Japan", tz: "Asia/Tokyo", offsetLabel: "UTC+9" },
+        { name: "Jordan", tz: "Asia/Amman", offsetLabel: "UTC+3" },
+        { name: "Kazakhstan", tz: "Asia/Almaty", offsetLabel: "UTC+5" },
+        { name: "Kenya", tz: "Africa/Nairobi", offsetLabel: "UTC+3" },
+        { name: "Kiribati", tz: "Pacific/Tarawa", offsetLabel: "UTC+12" },
+        { name: "Kuwait", tz: "Asia/Kuwait", offsetLabel: "UTC+3" },
+        { name: "Kyrgyzstan", tz: "Asia/Bishkek", offsetLabel: "UTC+6" },
+        { name: "Laos", tz: "Asia/Vientiane", offsetLabel: "UTC+7" },
+        { name: "Latvia", tz: "Europe/Riga", offsetLabel: "UTC+2" },
+        { name: "Lebanon", tz: "Asia/Beirut", offsetLabel: "UTC+2" },
+        { name: "Lesotho", tz: "Africa/Maseru", offsetLabel: "UTC+2" },
+        { name: "Liberia", tz: "Africa/Monrovia", offsetLabel: "UTC+0" },
+        { name: "Libya", tz: "Africa/Tripoli", offsetLabel: "UTC+2" },
+        { name: "Liechtenstein", tz: "Europe/Vaduz", offsetLabel: "UTC+1" },
+        { name: "Lithuania", tz: "Europe/Vilnius", offsetLabel: "UTC+2" },
+        { name: "Luxembourg", tz: "Europe/Luxembourg", offsetLabel: "UTC+1" },
+        { name: "Madagascar", tz: "Indian/Antananarivo", offsetLabel: "UTC+3" },
+        { name: "Malawi", tz: "Africa/Blantyre", offsetLabel: "UTC+2" },
+        { name: "Malaysia", tz: "Asia/Kuala_Lumpur", offsetLabel: "UTC+8" },
+        { name: "Maldives", tz: "Indian/Maldives", offsetLabel: "UTC+5" },
+        { name: "Mali", tz: "Africa/Bamako", offsetLabel: "UTC+0" },
+        { name: "Malta", tz: "Europe/Malta", offsetLabel: "UTC+1" },
+        { name: "Marshall Islands", tz: "Pacific/Majuro", offsetLabel: "UTC+12" },
+        { name: "Mauritania", tz: "Africa/Nouakchott", offsetLabel: "UTC+0" },
+        { name: "Mauritius", tz: "Indian/Mauritius", offsetLabel: "UTC+4" },
+        { name: "Mexico", tz: "America/Mexico_City", offsetLabel: "UTC-6 (CST)" },
+        { name: "Micronesia", tz: "Pacific/Chuuk", offsetLabel: "UTC+10" },
+        { name: "Moldova", tz: "Europe/Chisinau", offsetLabel: "UTC+2" },
+        { name: "Monaco", tz: "Europe/Monaco", offsetLabel: "UTC+1" },
+        { name: "Mongolia", tz: "Asia/Ulaanbaatar", offsetLabel: "UTC+8" },
+        { name: "Montenegro", tz: "Europe/Podgorica", offsetLabel: "UTC+1" },
+        { name: "Morocco", tz: "Africa/Casablanca", offsetLabel: "UTC+1 (DST)" },
+        { name: "Mozambique", tz: "Africa/Maputo", offsetLabel: "UTC+2" },
+        { name: "Myanmar", tz: "Asia/Yangon", offsetLabel: "UTC+6:30" },
+        { name: "Namibia", tz: "Africa/Windhoek", offsetLabel: "UTC+2" },
+        { name: "Nauru", tz: "Pacific/Nauru", offsetLabel: "UTC+12" },
+        { name: "Nepal", tz: "Asia/Kathmandu", offsetLabel: "UTC+5:45" },
+        { name: "Netherlands", tz: "Europe/Amsterdam", offsetLabel: "UTC+1" },
+        { name: "New Zealand", tz: "Pacific/Auckland", offsetLabel: "UTC+12" },
+        { name: "Nicaragua", tz: "America/Managua", offsetLabel: "UTC-6" },
+        { name: "Niger", tz: "Africa/Niamey", offsetLabel: "UTC+1" },
+        { name: "Nigeria", tz: "Africa/Lagos", offsetLabel: "UTC+1" },
+        { name: "North Korea", tz: "Asia/Pyongyang", offsetLabel: "UTC+9" },
+        { name: "North Macedonia", tz: "Europe/Skopje", offsetLabel: "UTC+1" },
+        { name: "Norway", tz: "Europe/Oslo", offsetLabel: "UTC+1" },
+        { name: "Oman", tz: "Asia/Muscat", offsetLabel: "UTC+4" },
+        { name: "Pakistan", tz: "Asia/Karachi", offsetLabel: "UTC+5" },
+        { name: "Palau", tz: "Pacific/Palau", offsetLabel: "UTC+9" },
+        { name: "Palestine", tz: "Asia/Gaza", offsetLabel: "UTC+2" },
+        { name: "Panama", tz: "America/Panama", offsetLabel: "UTC-5" },
+        { name: "Papua New Guinea", tz: "Pacific/Port_Moresby", offsetLabel: "UTC+10" },
+        { name: "Paraguay", tz: "America/Asuncion", offsetLabel: "UTC-4" },
+        { name: "Peru", tz: "America/Lima", offsetLabel: "UTC-5" },
+        { name: "Philippines", tz: "Asia/Manila", offsetLabel: "UTC+8" },
+        { name: "Poland", tz: "Europe/Warsaw", offsetLabel: "UTC+1" },
+        { name: "Portugal", tz: "Europe/Lisbon", offsetLabel: "UTC+0" },
+        { name: "Qatar", tz: "Asia/Qatar", offsetLabel: "UTC+3" },
+        { name: "Romania", tz: "Europe/Bucharest", offsetLabel: "UTC+2" },
+        { name: "Russia", tz: "Europe/Moscow", offsetLabel: "UTC+3 (MSK)" },
+        { name: "Rwanda", tz: "Africa/Kigali", offsetLabel: "UTC+2" },
+        { name: "Saint Kitts and Nevis", tz: "America/St_Kitts"
